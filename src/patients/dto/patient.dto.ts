@@ -167,13 +167,13 @@ export class ListPatientsQueryDto {
   // chronologique, trier par N° de dossier revient à trier par ordre de
   // création de la fiche).
   @ApiPropertyOptional({
-    enum: ['nom', 'numeroDossier'],
+    enum: ['nom', 'numeroDossier', 'createdAt'],
     default: 'nom',
-    description: 'Champ de tri : "nom" (alphabétique) ou "numeroDossier".',
+    description: 'Champ de tri : "nom" (alphabétique), "numeroDossier" ou "createdAt" (date d\'ajout).',
   })
   @IsOptional()
-  @IsIn(['nom', 'numeroDossier'])
-  sortBy?: 'nom' | 'numeroDossier';
+  @IsIn(['nom', 'numeroDossier', 'createdAt'])
+  sortBy?: 'nom' | 'numeroDossier' | 'createdAt';
 
   @ApiPropertyOptional({ enum: ['asc', 'desc'], default: 'asc' })
   @IsOptional()

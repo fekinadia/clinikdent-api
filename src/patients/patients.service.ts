@@ -196,10 +196,13 @@ export class PatientsService {
     }
 
     const sortOrder = query.sortOrder === 'desc' ? 'desc' : 'asc';
+    // Date d'ajout (2026-12-06) : l'id départage les fiches créées à la même seconde.
     const orderBy =
       query.sortBy === 'numeroDossier'
         ? [{ numeroDossier: sortOrder as 'asc' | 'desc' }]
-        : [{ nom: sortOrder as 'asc' | 'desc' }, { prenom: sortOrder as 'asc' | 'desc' }];
+        : query.sortBy === 'createdAt'
+          ? [{ createdAt: sortOrder as 'asc' | 'desc' }, { id: sortOrder as 'asc' | 'desc' }]
+          : [{ nom: sortOrder as 'asc' | 'desc' }, { prenom: sortOrder as 'asc' | 'desc' }];
 
     const [items, total] = await Promise.all([
       this.prisma.patient.findMany({

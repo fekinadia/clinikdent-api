@@ -22,6 +22,27 @@ function makeService() {
   return { service, prisma, auditLog };
 }
 
+describe('PatientsService — tri de la liste', () => {
+  function avecListe() {
+    const ctx = makeService();
+    ctx.prisma.patient.findMany = jest.fn().mockResolvedValue([]);
+    ctx.prisma.patient.count = jest.fn().mockResolvedValue(0);
+    return ctx;
+  }
+
+  it('trie par date d’ajout, les plus récents d’abord', async () => {
+    const { service, prisma } = avecListe();
+    await service.findAll(CABINET_A, { sortBy: 'createdAt', sortOrder: 'desc' } as any);
+    expect(prisma.patient.findMany.mock.calls[0][0].orderBy).toEqual([{ createdAt: 'desc' }, { id: 'desc' }]);
+  });
+
+  it('garde le tri par nom par défaut', async () => {
+    const { service, prisma } = avecListe();
+    await service.findAll(CABINET_A, {} as any);
+    expect(prisma.patient.findMany.mock.calls[0][0].orderBy).toEqual([{ nom: 'asc' }, { prenom: 'asc' }]);
+  });
+});
+
 describe('PatientsService — isolation multi-cabinet', () => {
   it("refuse l'accès à un patient d'un autre cabinet (cabinet A ne peut pas lire un patient du cabinet B)", async () => {
     const { service, prisma } = makeService();
